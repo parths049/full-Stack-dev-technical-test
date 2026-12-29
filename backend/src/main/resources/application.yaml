@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: inventory
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/inventory}
+    username: ${DB_USER:inventory}
+    password: ${DB_PASSWORD:inventory}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema; Hibernate only checks that the entity matches it.
+      ddl-auto: validate
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+
+server:
+  tomcat:
+    # Lets Tomcat read an oversized upload to its end, so the client gets the 413 and not a reset connection.
+    max-swallow-size: 25MB
+
+app:
+  # Decides what "today" is, for stock age and for rejecting future purchase dates.
+  time-zone: ${APP_TIME_ZONE:UTC}
+  # How to read a date such as 03/04/2024 when nothing else in the file settles it: MONTH_FIRST or DAY_FIRST.
+  ambiguous-date-order: ${APP_AMBIGUOUS_DATE_ORDER:MONTH_FIRST}

@@ -1,0 +1,340 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.125rem var(--gutter);
+}
+
+h2 {
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.compact-sort {
+  display: none;
+}
+
+/* Only needed for unusually wide values, such as prices in the billions. */
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  transition: opacity 0.15s 0.15s;
+
+  &.loading {
+    opacity: 0.55;
+  }
+}
+
+th {
+  padding: 0;
+  border-block: 1px solid var(--line);
+  background: #f9fbfa;
+  text-align: left;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: 100%;
+    padding: 0.75rem 0.875rem;
+    border: 0;
+    background: none;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-align: inherit;
+    white-space: nowrap;
+
+    &:hover {
+      color: var(--brand);
+    }
+
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+
+  svg {
+    flex: none;
+    width: 0.55rem;
+    fill: #b4c1bc;
+  }
+
+  &.numeric button {
+    justify-content: flex-end;
+  }
+
+  &:not([aria-sort='none']) button {
+    color: var(--brand);
+  }
+
+  &[aria-sort='ascending'] .up,
+  &[aria-sort='descending'] .down {
+    fill: currentColor;
+  }
+
+  &[aria-sort='ascending'] .down,
+  &[aria-sort='descending'] .up {
+    fill: transparent;
+  }
+}
+
+td {
+  padding: 0.8rem 0.875rem;
+  border-bottom: 1px solid var(--line);
+}
+
+th:first-child button,
+td:first-child {
+  padding-left: var(--gutter);
+}
+
+th:last-child button,
+td:last-child {
+  padding-right: var(--gutter);
+}
+
+tbody tr:hover {
+  background: #f9fbfa;
+}
+
+.numeric {
+  text-align: right;
+}
+
+.sku {
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.category span {
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  border-radius: 99px;
+  background: var(--brand-tint);
+  color: var(--brand-dark);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.date {
+  white-space: nowrap;
+}
+
+.age div {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.days.old {
+  color: var(--amber-ink);
+  font-weight: 700;
+}
+
+app-age-bar {
+  width: 6.5rem;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 1rem var(--gutter);
+
+  label {
+    color: var(--ink-soft);
+  }
+
+  .select {
+    margin-left: 0.4rem;
+    color: var(--ink);
+  }
+
+  p {
+    margin-left: auto;
+  }
+}
+
+.buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Tablets: same table, tighter. */
+@media (max-width: 68rem) {
+  th button,
+  td {
+    padding-inline: 0.5rem;
+  }
+
+  app-age-bar {
+    width: 3.5rem;
+  }
+}
+
+/* Phones and small tablets: every row becomes a card. */
+@media (max-width: 60rem) {
+  .head {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .compact-sort {
+    display: flex;
+    gap: 0.5rem;
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    .select {
+      min-width: 0;
+      color: var(--ink);
+    }
+
+    .button {
+      padding-inline: 0.625rem;
+    }
+  }
+
+  table,
+  tbody {
+    display: block;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tr {
+    display: grid;
+    grid-template:
+      'name name name'
+      'sku category category'
+      'date price quantity'
+      'age age age' / minmax(5.75rem, 1.2fr) minmax(0, 1fr) minmax(0, 0.8fr);
+    align-items: start;
+    gap: 0.125rem 0.625rem;
+    padding: 1rem var(--gutter);
+    border-bottom: 1px solid var(--line);
+  }
+
+  tbody tr td {
+    padding: 0;
+    border: 0;
+    text-align: left;
+
+    &[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      color: var(--ink-soft);
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+  }
+
+  .name {
+    grid-area: name;
+    font-size: 1rem;
+  }
+
+  .category {
+    grid-area: category;
+    justify-self: end;
+  }
+
+  .sku {
+    grid-area: sku;
+  }
+
+  .price,
+  .quantity {
+    overflow-wrap: anywhere;
+  }
+
+  .date,
+  .price,
+  .quantity {
+    margin-top: 0.625rem;
+    font-weight: 600;
+  }
+
+  .date {
+    grid-area: date;
+  }
+
+  .price {
+    grid-area: price;
+  }
+
+  .quantity {
+    grid-area: quantity;
+  }
+
+  .age {
+    grid-area: age;
+    margin-top: 0.625rem;
+
+    div {
+      justify-content: flex-start;
+    }
+  }
+
+  .days {
+    min-width: 2.25rem;
+    font-weight: 600;
+  }
+
+  app-age-bar {
+    flex: 1;
+  }
+}
+
+@media (max-width: 40rem) {
+  .compact-sort {
+    width: 100%;
+
+    label,
+    .select {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  nav {
+    justify-content: space-between;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: 100%;
+
+    .button {
+      padding-inline: 0.25rem;
+    }
+  }
+}

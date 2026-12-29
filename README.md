@@ -1,0 +1,86 @@
+# Product inventory
+
+Imports products from an Excel file and shows them in a sortable, paginated dashboard with their stock age.
+
+- Backend: Java 27, Spring Boot 4.2, Apache POI, PostgreSQL 18
+- Frontend: Angular 22, served by nginx, which also proxies `/api` to the backend
+
+## Run
+
+You need Docker with Compose. The first build downloads all dependencies and takes a few minutes.
+
+```sh
+docker compose up --build
+```
+
+Open http://localhost:4200 and use **Import Data**. Two files to try are in `samples/`:
+
+- `inventory-valid.xlsx`: 32 rows, some with formulas
+- `inventory-with-errors.xlsx`: 3 good rows, 1 duplicate and 4 invalid rows
+
+Data is kept in a Docker volume. `docker compose down -v` stops the application and deletes the data.
+
+Optional settings, as environment variables or in a `.env` file:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `APP_PORT` | `4200` | Port of the web application |
+| `APP_TIME_ZONE` | `UTC` | Time zone that decides what "today" is, for example `Asia/Kolkata` |
+| `APP_AMBIGUOUS_DATE_ORDER` | `MONTH_FIRST` | `MONTH_FIRST` or `DAY_FIRST`, see [Dates](#dates) |
+| `DB_PASSWORD` | `inventory` | Database password; it is fixed when the volume is first created |
+
+## Import rules
+
+The first sheet of an `.xlsx` or `.xls` file (up to 10 MB) is read. Its first filled row must contain the headers
+Product SKU, Product Name, Category, Purchase Date, Unit Price and Quantity. Their order and letter case do not matter,
+and other columns are ignored.
+
+- **File problems** reject the whole file: not an Excel file, password protected, empty, or missing columns.
+- **Row problems** skip only that row. Valid rows are stored, and the result lists every problem with its row and column.
+- **Duplicates** have the same Product SKU and Purchase Date as an earlier row of the file or a stored entry. The first
+  one is kept. A unique constraint in the database enforces this, also for simultaneous imports.
+- **Formulas** are evaluated on the server. A formula that results in an error (`#DIV/0!`, `#REF!`, a circular
+  reference) or that Apache POI does not support is reported as a row problem.
+- **Values**: every column is required. Prices are rounded to 2 decimals and cannot be negative. Quantities are whole
+  numbers from 0. Purchase dates cannot be in the future.
+
+### Dates
+
+Purchase Date is text, so several formats are accepted: `2024-03-25`, `25/03/2024`, `03/25/2024`, `25 Mar 2024`,
+`March 25, 2024` and real Excel dates. A date such as `03/04/2024` is ambiguous. The other dates in the file usually
+show which order it uses. If they do not, `APP_AMBIGUOUS_DATE_ORDER` applies and the import result says so.
+
+## Assumptions
+
+- Total products counts distinct SKUs. The number of entries (SKU + purchase date) is shown next to it.
+- Average stock age is the average over entries, not weighted by quantity.
+- Prices are shown in US dollars, because the file format does not name a currency.
+
+## API
+
+| Request | Description |
+| --- | --- |
+| `GET /api/products?page=0&size=10&sort=purchaseDate&direction=desc` | One page of entries. `sort` is `sku`, `name`, `category`, `purchaseDate`, `unitPrice`, `quantity` or `stockAgeDays` |
+| `GET /api/products/summary` | Totals for the summary card |
+| `POST /api/products/import` | Multipart upload with the part `file` |
+
+Errors are returned as problem details (RFC 9457).
+
+## Backend structure
+
+The code is packaged by layer under `com.example.inventory`: `controller`, `service`, `repository`, `model`, `dto` and
+`exception`. The Excel parsing is in `service.excel`.
+
+## Tests
+
+Backend, with JDK 27, Maven and a running Docker (the API tests start a PostgreSQL container):
+
+```sh
+cd backend && mvn test
+```
+
+Frontend, with Node.js 24:
+
+```sh
+cd frontend && npm ci && npm test -- --watch=false
+```

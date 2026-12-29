@@ -1,0 +1,151 @@
+:root {
+  --brand: #0b7a5e;
+  --brand-dark: #075c47;
+  --brand-tint: #e5f5ef;
+  --amber: #f0a020;
+  --amber-ink: #8a5200;
+  --amber-tint: #fff4de;
+  --alert: #b4232a;
+  --alert-tint: #fdeeee;
+
+  --background: #f4f7f6;
+  --surface: #fff;
+  --ink: #12211c;
+  --ink-soft: #56665f;
+  --line: #e2e9e6;
+  --control-line: #b9c6c1;
+
+  --radius: 1rem;
+  --radius-small: 0.625rem;
+  --shadow: 0 1px 2px rgb(18 60 46 / 6%), 0 8px 24px -12px rgb(18 60 46 / 14%);
+  --gutter: 1.5rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--ink);
+  font:
+    500 0.9375rem/1.5 'Manrope Variable',
+    'Segoe UI',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+button,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--brand) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  font-weight: 700;
+  transition: background-color 0.15s;
+
+  &:hover:not(:disabled) {
+    background: var(--brand-tint);
+  }
+
+  &:disabled {
+    border-color: var(--line);
+    color: #7b8984;
+  }
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  &.primary {
+    min-height: 2.75rem;
+    padding-inline: 1.25rem;
+    border-color: transparent;
+    background: var(--brand);
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      background: var(--brand-dark);
+    }
+
+    &:disabled {
+      opacity: 0.7;
+    }
+  }
+}
+
+.select {
+  min-height: 2.5rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  font-weight: 600;
+}
+
+/* Line icons, drawn on a 24-unit grid. */
+.icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.card {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --gutter: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,88 @@
+<header>
+  <div class="bar">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="9" />
+      <path d="m16 7 8 4.5v9L16 25l-8-4.5v-9zM8 11.5l8 4.5 8-4.5M16 16v9" />
+    </svg>
+    <h1>Product inventory</h1>
+    <input
+      #fileInput
+      type="file"
+      accept=".xlsx,.xls"
+      hidden
+      aria-label="Excel file"
+      (change)="importFrom(fileInput)"
+    />
+    <button
+      type="button"
+      class="button primary"
+      [disabled]="importing()"
+      (click)="fileInput.click()"
+    >
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+      </svg>
+      {{ importing() ? 'Importing…' : 'Import Data' }}
+    </button>
+  </div>
+</header>
+
+<main>
+  <app-summary-card [summary]="shownSummary()" />
+
+  <div class="messages" aria-live="polite">
+    @if (importError(); as message) {
+      <div class="alert">
+        <p>{{ message }}</p>
+        <button type="button" class="button" (click)="importError.set(null)">Dismiss</button>
+      </div>
+    }
+    @if (importReport(); as report) {
+      <app-import-report
+        class="card"
+        [fileName]="report.fileName"
+        [result]="report.result"
+        (dismissed)="importReport.set(null)"
+      />
+    }
+    @if (loadError(); as message) {
+      <div class="alert">
+        <p>The inventory could not be loaded. {{ message }}</p>
+        <button type="button" class="button" (click)="reload()">Try again</button>
+      </div>
+    }
+  </div>
+
+  @if (shownPage(); as shown) {
+    @if (shown.totalItems > 0) {
+      <app-product-table
+        class="card"
+        [page]="shown"
+        [sort]="sort()"
+        [averageAge]="shownSummary()?.averageStockAgeDays ?? 0"
+        [oldestAge]="shownSummary()?.oldestStockAgeDays ?? 0"
+        [loading]="products.isLoading()"
+        (sortChange)="sortBy($event)"
+        (pageChange)="page.set($event)"
+        (pageSizeChange)="changePageSize($event)"
+      />
+    } @else {
+      <section class="card empty">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" />
+        </svg>
+        <h2>No products yet</h2>
+        <p>
+          Import an .xlsx or .xls file to fill your inventory. Its first sheet needs these columns:
+        </p>
+        <ul>
+          @for (column of requiredColumns; track column) {
+            <li>{{ column }}</li>
+          }
+        </ul>
+      </section>
+    }
+  } @else if (!loadError()) {
+    <p class="card loading">Loading products…</p>
+  }
+</main>

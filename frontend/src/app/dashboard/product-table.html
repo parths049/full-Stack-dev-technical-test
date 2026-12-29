@@ -1,0 +1,145 @@
+<section aria-labelledby="products-title" [attr.aria-busy]="loading()">
+  <div class="head">
+    <h2 id="products-title">Products</h2>
+    <!-- Replaces the column headers where the rows are shown as cards. -->
+    <div class="compact-sort">
+      <label>
+        Sort by
+        <select
+          #field
+          class="select"
+          (change)="
+            sortChange.emit({
+              field: columns[field.selectedIndex].field,
+              direction: sort().direction,
+            })
+          "
+        >
+          @for (column of columns; track column.field) {
+            <option [value]="column.field" [selected]="column.field === sort().field">
+              {{ column.label }}
+            </option>
+          }
+        </select>
+      </label>
+      <button
+        type="button"
+        class="button"
+        [attr.aria-label]="sort().direction === 'asc' ? 'Sort descending' : 'Sort ascending'"
+        (click)="toggle(sort().field)"
+      >
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            [attr.d]="
+              sort().direction === 'asc' ? 'M12 19V5M6 11l6-6 6 6' : 'M12 5v14M6 13l6 6 6-6'
+            "
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- The roles keep the table a table for screen readers when CSS lays its rows out as cards. -->
+  <div class="scroll">
+    <table role="table" [class.loading]="loading()">
+      <thead role="rowgroup">
+        <tr role="row">
+          @for (column of columns; track column.field) {
+            <th
+              scope="col"
+              role="columnheader"
+              [class.numeric]="column.numeric"
+              [attr.aria-sort]="ariaSort(column.field)"
+            >
+              <button type="button" (click)="toggle(column.field)">
+                {{ column.label }}
+                <svg viewBox="0 0 10 14" aria-hidden="true">
+                  <path class="up" d="M5 1 9 6H1z" />
+                  <path class="down" d="M5 13 1 8h8z" />
+                </svg>
+              </button>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        @for (product of page().items; track product.id) {
+          <tr role="row">
+            <td role="cell" class="sku">{{ product.sku }}</td>
+            <td role="cell" class="name">{{ product.name }}</td>
+            <td role="cell" class="category">
+              <span>{{ product.category }}</span>
+            </td>
+            <td role="cell" class="date" data-label="Purchased">
+              {{ product.purchaseDate | date: 'd MMM yyyy' }}
+            </td>
+            <td role="cell" class="price numeric" data-label="Unit price">
+              {{ product.unitPrice | currency }}
+            </td>
+            <td role="cell" class="quantity numeric" data-label="Quantity">
+              {{ product.quantity | number }}
+            </td>
+            <td role="cell" class="age numeric" data-label="Stock age (days)">
+              <div>
+                <span class="days" [class.old]="product.stockAgeDays > averageAge()">{{
+                  product.stockAgeDays | number
+                }}</span>
+                <app-age-bar
+                  [age]="product.stockAgeDays"
+                  [average]="averageAge()"
+                  [oldest]="oldestAge()"
+                />
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <nav aria-label="Table pages">
+    <label>
+      Rows per page
+      <select #size class="select" (change)="pageSizeChange.emit(+size.value)">
+        @for (option of pageSizes; track option) {
+          <option [value]="option" [selected]="option === page().size">{{ option }}</option>
+        }
+      </select>
+    </label>
+    <p>{{ firstItem() | number }}–{{ lastItem() | number }} of {{ page().totalItems | number }}</p>
+    <div class="buttons">
+      <button
+        type="button"
+        class="button"
+        [disabled]="page().page === 0"
+        (click)="pageChange.emit(0)"
+      >
+        First
+      </button>
+      <button
+        type="button"
+        class="button"
+        [disabled]="page().page === 0"
+        (click)="pageChange.emit(page().page - 1)"
+      >
+        Previous
+      </button>
+      <button
+        type="button"
+        class="button"
+        [disabled]="page().page >= lastPage()"
+        (click)="pageChange.emit(page().page + 1)"
+      >
+        Next
+      </button>
+      <button
+        type="button"
+        class="button"
+        [disabled]="page().page >= lastPage()"
+        (click)="pageChange.emit(lastPage())"
+      >
+        Last
+      </button>
+    </div>
+  </nav>
+</section>
