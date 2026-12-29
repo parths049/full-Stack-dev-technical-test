@@ -5,6 +5,8 @@ Imports products from an Excel file and shows them in a sortable, paginated dash
 - Backend: Java 27, Spring Boot 4.2, Apache POI, PostgreSQL 18
 - Frontend: Angular 22, served by nginx, which also proxies `/api` to the backend
 
+![Dashboard with the summary cards and the product table sorted by stock age](docs/screenshots/dashboard.png)
+
 ## Run
 
 You need Docker with Compose. The first build downloads all dependencies and takes a few minutes.
@@ -36,6 +38,19 @@ Blueprint from this repository. It uses `Dockerfile.render`, which puts the Angu
 
 Limits of the free plan: the service sleeps after 15 minutes without visitors and needs a minute or two to wake up, large
 imports are slow, and the database expires after 30 days. The app has no login, so use sample data only.
+
+## Screenshots
+
+An import that skips a duplicate and four invalid rows, and says why:
+
+![Import report listing each skipped row with its column and problem](docs/screenshots/import-report.png)
+
+On a phone, each product becomes a card:
+
+<p>
+  <img src="docs/screenshots/mobile-summary.png" width="300" alt="Summary cards on a phone">
+  <img src="docs/screenshots/mobile-products.png" width="300" alt="Products as cards on a phone">
+</p>
 
 ## Import rules
 
