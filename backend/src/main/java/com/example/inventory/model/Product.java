@@ -7,8 +7,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Version;
 
-/** A stored inventory entry. Entries are created by the import query of the repository and never change. */
+/** A stored inventory entry. Entries are created by the import query of the repository. */
 @Entity
 public class Product {
 
@@ -28,7 +29,20 @@ public class Product {
 
 	private int quantity;
 
+	/** Hibernate increases it with every change and refuses to overwrite a newer one. */
+	@Version
+	private long version;
+
 	protected Product() {
+	}
+
+	public void change(NewProduct values) {
+		this.sku = values.sku();
+		this.name = values.name();
+		this.category = values.category();
+		this.purchaseDate = values.purchaseDate();
+		this.unitPrice = values.unitPrice();
+		this.quantity = values.quantity();
 	}
 
 	public Long getId() {
@@ -57,6 +71,10 @@ public class Product {
 
 	public int getQuantity() {
 		return this.quantity;
+	}
+
+	public long getVersion() {
+		return this.version;
 	}
 
 }

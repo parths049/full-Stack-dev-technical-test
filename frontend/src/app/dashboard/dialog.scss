@@ -1,0 +1,60 @@
+dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+h2 + p {
+  margin-top: 0.5rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.problem {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-small);
+  background: var(--alert-tint);
+  color: var(--alert);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+
+  .button {
+    min-height: 2.5rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  dialog {
+    padding: 1.25rem 1rem;
+  }
+}

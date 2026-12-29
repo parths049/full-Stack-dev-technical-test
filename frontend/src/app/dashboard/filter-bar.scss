@@ -1,0 +1,140 @@
+:host {
+  display: grid;
+  gap: 0.75rem;
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+
+.controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.search {
+  position: relative;
+  flex: 0 1 22rem;
+  min-width: 0;
+
+  .icon {
+    position: absolute;
+    top: 50%;
+    left: 0.75rem;
+    width: 1.125rem;
+    color: var(--ink-soft);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .field {
+    padding-left: 2.375rem;
+  }
+}
+
+.count {
+  display: grid;
+  place-items: center;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  padding-inline: 0.3rem;
+  border-radius: 99px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 0.8125rem;
+}
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  border-radius: 99px;
+  background: var(--brand-tint);
+  color: var(--brand-dark);
+  font-size: 0.875rem;
+  font-weight: 700;
+
+  span {
+    padding: 0.25rem 0 0.25rem 0.8rem;
+    overflow-wrap: anywhere;
+  }
+
+  button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 99px;
+    background: none;
+  }
+
+  .icon {
+    width: 1rem;
+  }
+
+  &.clear {
+    background: none;
+
+    button {
+      width: auto;
+      padding-inline: 0.5rem;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+}
+
+/* A sheet along the right edge. */
+.panel {
+  flex-direction: column;
+  width: min(26rem, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border-radius: 0;
+
+  &[open] {
+    display: flex;
+  }
+
+  app-filter-form {
+    flex: 1;
+  }
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+
+  h2 {
+    font-size: 1.125rem;
+    font-weight: 800;
+  }
+}
+
+@media (max-width: 40rem) {
+  .search {
+    flex: 1;
+  }
+
+  ul {
+    justify-content: flex-start;
+  }
+}

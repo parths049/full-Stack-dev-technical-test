@@ -1,0 +1,172 @@
+<form novalidate (submit)="apply($event)">
+  <div class="fields">
+    @for (column of columns(); track column.field) {
+      <fieldset>
+        <legend>{{ column.label }}</legend>
+        @switch (column.field) {
+          @case ('sku') {
+            <div class="row">
+              <select
+                #match
+                class="select"
+                aria-label="SKU condition"
+                (change)="set({ skuMatch: matches[match.selectedIndex].value })"
+              >
+                @for (m of matches; track m.value) {
+                  <option
+                    [value]="m.value"
+                    [selected]="m.value === (draft().skuMatch ?? 'CONTAINS')"
+                  >
+                    {{ m.label }}
+                  </option>
+                }
+              </select>
+              <input
+                #text
+                class="field"
+                maxlength="200"
+                aria-label="SKU"
+                [value]="draft().sku ?? ''"
+                (input)="set({ sku: text.value })"
+              />
+            </div>
+          }
+          @case ('name') {
+            <div class="row">
+              <select
+                #match
+                class="select"
+                aria-label="Name condition"
+                (change)="set({ nameMatch: matches[match.selectedIndex].value })"
+              >
+                @for (m of matches; track m.value) {
+                  <option
+                    [value]="m.value"
+                    [selected]="m.value === (draft().nameMatch ?? 'CONTAINS')"
+                  >
+                    {{ m.label }}
+                  </option>
+                }
+              </select>
+              <input
+                #text
+                class="field"
+                maxlength="200"
+                aria-label="Name"
+                [value]="draft().name ?? ''"
+                (input)="set({ name: text.value })"
+              />
+            </div>
+          }
+          @case ('category') {
+            @if (categories().length > 8) {
+              <input
+                #search
+                type="search"
+                class="field"
+                placeholder="Find a category"
+                aria-label="Find a category"
+                [value]="categorySearch()"
+                (input)="categorySearch.set(search.value)"
+                (keydown.enter)="$event.preventDefault()"
+              />
+            }
+            <div class="options">
+              @for (category of shownCategories(); track category.name) {
+                <label>
+                  <input
+                    #box
+                    type="checkbox"
+                    [checked]="draft().category?.includes(category.name) ?? false"
+                    (change)="toggleCategory(category.name, box.checked)"
+                  />
+                  <span>{{ category.name }}</span>
+                  <small>{{ category.entries | number }}</small>
+                </label>
+              } @empty {
+                <p>No category found.</p>
+              }
+            </div>
+          }
+          @case ('purchaseDate') {
+            <div class="presets">
+              @for (preset of datePresets; track preset.label) {
+                <button type="button" (click)="setDates(preset.range())">{{ preset.label }}</button>
+              }
+            </div>
+            <div class="row range">
+              <label>
+                From
+                <input
+                  #from
+                  type="date"
+                  class="field"
+                  [value]="draft().purchasedFrom ?? ''"
+                  (change)="set({ purchasedFrom: from.value || undefined })"
+                />
+              </label>
+              <label>
+                To
+                <input
+                  #to
+                  type="date"
+                  class="field"
+                  [value]="draft().purchasedTo ?? ''"
+                  (change)="set({ purchasedTo: to.value || undefined })"
+                />
+              </label>
+            </div>
+          }
+          @default {
+            @let range = ranges[column.field]!;
+            @if (range.presets.length) {
+              <div class="presets">
+                @for (preset of range.presets; track preset.label) {
+                  <button
+                    type="button"
+                    (click)="setRange(range.min, range.max, preset.min, preset.max)"
+                  >
+                    {{ preset.label }}
+                  </button>
+                }
+              </div>
+            }
+            <div class="row range">
+              <label>
+                At least
+                <input
+                  #min
+                  type="number"
+                  class="field"
+                  min="0"
+                  [step]="range.step"
+                  [value]="draft()[range.min] ?? ''"
+                  (input)="setNumber(range.min, min)"
+                />
+              </label>
+              <label>
+                At most
+                <input
+                  #max
+                  type="number"
+                  class="field"
+                  min="0"
+                  [step]="range.step"
+                  [value]="draft()[range.max] ?? ''"
+                  (input)="setNumber(range.max, max)"
+                />
+              </label>
+            </div>
+          }
+        }
+        @if (reversed()[column.field]) {
+          <p class="problem" role="alert">The first value has to be the smaller one.</p>
+        }
+      </fieldset>
+    }
+  </div>
+  <div class="actions">
+    <button type="button" class="button" (click)="clear()">Clear</button>
+    <button type="submit" class="button primary">Apply</button>
+  </div>
+</form>

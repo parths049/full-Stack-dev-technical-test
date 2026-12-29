@@ -1,11 +1,12 @@
 # Product inventory
 
-Imports products from an Excel file and shows them in a sortable, paginated dashboard with their stock age.
+Imports products from an Excel file and shows them in a dashboard with their stock age. The table can be searched,
+filtered by every column, sorted and paged, and entries can be edited or deleted, also in bulk.
 
 - Backend: Java 27, Spring Boot 4.2, Apache POI, PostgreSQL 18
 - Frontend: Angular 22, served by nginx, which also proxies `/api` to the backend
 
-![Dashboard with the summary cards and the product table sorted by stock age](docs/screenshots/dashboard.png)
+![Dashboard with the summary cards and the product table](docs/screenshots/dashboard.png)
 
 ## Run
 
@@ -15,10 +16,11 @@ You need Docker with Compose. The first build downloads all dependencies and tak
 docker compose up --build
 ```
 
-Open http://localhost:4200 and use **Import Data**. Two files to try are in `samples/`:
+Open http://localhost:4200 and use **Import Data**. Three files to try are in `samples/`:
 
 - `inventory-valid.xlsx`: 32 rows, some with formulas
 - `inventory-with-errors.xlsx`: 3 good rows, 1 duplicate and 4 invalid rows
+- `inventory-10000.xlsx`: 10,000 generated rows, to try the filters and the performance
 
 Data is kept in a Docker volume. `docker compose down -v` stops the application and deletes the data.
 
@@ -40,6 +42,10 @@ Limits of the free plan: the service sleeps after 15 minutes without visitors an
 imports are slow, and the database expires after 30 days. The app has no login, so use sample data only.
 
 ## Screenshots
+
+Two active filters, and the filter that every column has in its header:
+
+![Table filtered by category and stock age with the unit price filter open](docs/screenshots/filters.png)
 
 An import that skips a duplicate and four invalid rows, and says why:
 
@@ -73,6 +79,17 @@ Purchase Date is text, so several formats are accepted: `2024-03-25`, `25/03/202
 `March 25, 2024` and real Excel dates. A date such as `03/04/2024` is ambiguous. The other dates in the file usually
 show which order it uses. If they do not, `APP_AMBIGUOUS_DATE_ORDER` applies and the import result says so.
 
+## Search, filters and editing
+
+- **Search** looks in SKU, name and category. Every word has to occur; upper and lower case are the same.
+- **Column filters** open from the funnel in each header, or all together with **Filters**. An entry has to meet all of
+  them. Both ends of a range are included.
+- **Selection** is kept while you page and starts again when the filter changes. "Select all" covers every matching
+  entry, not only the page.
+- **Deleting** asks first and cannot be undone.
+- **Editing** follows the same rules as an import. If someone else changed the entry in the meantime, or another entry
+  has the same SKU and purchase date, nothing is saved and the form says why.
+
 ## Assumptions
 
 - Total products counts distinct SKUs. The number of entries (SKU + purchase date) is shown next to it.
@@ -84,6 +101,10 @@ show which order it uses. If they do not, `APP_AMBIGUOUS_DATE_ORDER` applies and
 | Request | Description |
 | --- | --- |
 | `GET /api/products?page=0&size=10&sort=purchaseDate&direction=desc` | One page of entries. `sort` is `sku`, `name`, `category`, `purchaseDate`, `unitPrice`, `quantity` or `stockAgeDays` |
+| `GET /api/products?search=lamp&category=Home&maxPrice=50&minAge=90` | The same, filtered. See `ProductFilter` for all conditions; repeat `category` for several |
+| `GET /api/products/categories` | Every category with its number of entries |
+| `PUT /api/products/{id}` | Replaces the values of an entry. `version` must be the one that was read |
+| `POST /api/products/delete` | Deletes `{"ids": [1, 2]}` or everything that matches `{"filter": {"category": ["Home"]}}` |
 | `GET /api/products/summary` | Totals for the summary card |
 | `POST /api/products/import` | Multipart upload with the part `file` |
 

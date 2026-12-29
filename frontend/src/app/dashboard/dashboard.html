@@ -37,6 +37,12 @@
         <button type="button" class="button" (click)="importError.set(null)">Dismiss</button>
       </div>
     }
+    @if (notice(); as message) {
+      <div class="alert success">
+        <p>{{ message }}</p>
+        <button type="button" class="button" (click)="notice.set(null)">Dismiss</button>
+      </div>
+    }
     @if (importReport(); as report) {
       <app-import-report
         class="card"
@@ -54,7 +60,7 @@
   </div>
 
   @if (shownPage(); as shown) {
-    @if (shown.totalItems > 0) {
+    @if (shown.totalItems > 0 || shownSummary()?.totalEntries !== 0) {
       <app-product-table
         class="card"
         [page]="shown"
@@ -62,6 +68,11 @@
         [averageAge]="shownSummary()?.averageStockAgeDays ?? 0"
         [oldestAge]="shownSummary()?.oldestStockAgeDays ?? 0"
         [loading]="products.isLoading()"
+        [filter]="filter()"
+        [categories]="shownCategories()"
+        (filterChange)="filterBy($event)"
+        (editRequested)="editing.set($event)"
+        (deleteRequested)="deleting.set($event)"
         (sortChange)="sortBy($event)"
         (pageChange)="page.set($event)"
         (pageSizeChange)="changePageSize($event)"
@@ -86,3 +97,19 @@
     <p class="card loading">Loading products…</p>
   }
 </main>
+
+@if (editing(); as product) {
+  <app-edit-dialog
+    [product]="product"
+    [categories]="shownCategories()"
+    (saved)="showSaved($event)"
+    (closed)="editing.set(null)"
+  />
+}
+@if (deleting(); as request) {
+  <app-delete-dialog
+    [request]="request"
+    (deleted)="showDeleted($event)"
+    (closed)="deleting.set(null)"
+  />
+}

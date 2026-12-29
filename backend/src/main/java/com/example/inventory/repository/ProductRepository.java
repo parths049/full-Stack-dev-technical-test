@@ -1,17 +1,21 @@
 package com.example.inventory.repository;
 
 import java.time.LocalDate;
+import java.util.List;
 
+import com.example.inventory.dto.CategoryCount;
 import com.example.inventory.dto.InventorySummary;
 import com.example.inventory.model.NewProduct;
 import com.example.inventory.model.Product;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.NativeQuery;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface ProductRepository extends JpaRepository<Product, Long> {
+public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpecificationExecutor<Product> {
 
 	/**
 	 * Inserts the product unless its SKU + purchase date is already stored. The database decides, so two imports
@@ -36,5 +40,13 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 			FROM product
 			""")
 	InventorySummary summarize(@Param("today") LocalDate today);
+
+	@Query("""
+			SELECT new com.example.inventory.dto.CategoryCount(p.category, count(p))
+			FROM Product p
+			GROUP BY p.category
+			ORDER BY lower(p.category), p.category
+			""")
+	List<CategoryCount> countByCategory();
 
 }

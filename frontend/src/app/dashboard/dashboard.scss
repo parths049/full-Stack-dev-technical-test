@@ -1,6 +1,7 @@
 header {
   position: sticky;
-  z-index: 1;
+  /* Above the selection bar of the table. */
+  z-index: 2;
   top: 0;
   border-bottom: 1px solid var(--line);
   background: var(--surface);
@@ -85,6 +86,12 @@ main {
 
   .button {
     color: var(--ink);
+  }
+
+  &.success {
+    border-color: #bfe3d6;
+    background: var(--brand-tint);
+    color: var(--brand-dark);
   }
 }
 

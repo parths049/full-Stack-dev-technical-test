@@ -10,6 +10,11 @@ spring:
     hibernate:
       # Flyway owns the schema; Hibernate only checks that the entity matches it.
       ddl-auto: validate
+  jackson:
+    deserialization:
+      # A misspelt condition in a delete request must not be ignored, because it would delete more than intended.
+      fail-on-unknown-properties: true
+      accept-float-as-int: false
   servlet:
     multipart:
       max-file-size: 10MB
