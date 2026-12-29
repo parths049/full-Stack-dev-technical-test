@@ -2,7 +2,7 @@ spring:
   application:
     name: inventory
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/inventory}
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:inventory}}
     username: ${DB_USER:inventory}
     password: ${DB_PASSWORD:inventory}
   jpa:
@@ -16,6 +16,7 @@ spring:
       max-request-size: 11MB
 
 server:
+  port: ${PORT:8080}
   tomcat:
     # Lets Tomcat read an oversized upload to its end, so the client gets the 413 and not a reset connection.
     max-swallow-size: 25MB

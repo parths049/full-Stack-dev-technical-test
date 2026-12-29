@@ -1,0 +1,26 @@
+# One image for hosts that run a single container, such as Render: Spring Boot serves the Angular app and the API.
+# docker-compose.yml does not use it; there nginx serves the frontend.
+FROM node:24-slim AS frontend
+WORKDIR /build
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend .
+RUN npm run build
+
+FROM maven:3-eclipse-temurin-27 AS backend
+WORKDIR /build
+COPY backend/pom.xml .
+RUN mvn -B -ntp dependency:go-offline
+COPY backend/src src
+COPY --from=frontend /build/dist/frontend/browser src/main/resources/static
+RUN mvn -B -ntp package -Dmaven.test.skip=true
+
+FROM eclipse-temurin:27-jre
+WORKDIR /app
+RUN useradd --system --no-create-home app
+COPY --from=backend /build/target/inventory.jar .
+USER app
+# Sized for 512 MB of memory and a small share of one CPU.
+ENV JAVA_TOOL_OPTIONS="-Xmx256m -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:ReservedCodeCacheSize=48m"
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "inventory.jar"]

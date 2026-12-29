@@ -29,6 +29,14 @@ Optional settings, as environment variables or in a `.env` file:
 | `APP_AMBIGUOUS_DATE_ORDER` | `MONTH_FIRST` | `MONTH_FIRST` or `DAY_FIRST`, see [Dates](#dates) |
 | `DB_PASSWORD` | `inventory` | Database password; it is fixed when the volume is first created |
 
+## Deploy to Render
+
+`render.yaml` describes a free web service and a free PostgreSQL database. In the Render dashboard, create a new
+Blueprint from this repository. It uses `Dockerfile.render`, which puts the Angular app and the API in one container.
+
+Limits of the free plan: the service sleeps after 15 minutes without visitors and needs a minute or two to wake up, large
+imports are slow, and the database expires after 30 days. The app has no login, so use sample data only.
+
 ## Import rules
 
 The first sheet of an `.xlsx` or `.xls` file (up to 10 MB) is read. Its first filled row must contain the headers
